@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AI Module 1 – Comprehensive MCQ Quiz</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --card: #121922;
+    --text: #e6edf3;
+    --muted: #9fb0c3;
+    --accent: #4ea1ff;
+    --right: #1f7a1f;
+    --right-ink: #e8ffe8;
+    --wrong: #8a1a1a;
+    --wrong-ink: #ffe8e8;
+    --border: #223041;
+    --chip: #1b2532;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+  }
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: grid; gap: 6px;
+    padding: 16px; background: linear-gradient(180deg, rgba(11,15,20,.95), rgba(11,15,20,.7));
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing:.3px; }
+  header .sub { color: var(--muted); font-size: 13px }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 20px 16px 80px }
+  .controls {
+    display:flex; flex-wrap:wrap; gap: 10px; align-items: center; margin: 8px 0 12px;
+  }
+  .btn {
+    appearance:none; border: 1px solid var(--border); background: var(--chip);
+    color: var(--text); padding: 10px 14px; border-radius: 10px; cursor:pointer; font-weight:600;
+  }
+  .btn:hover { border-color: var(--accent) }
+  .stat { padding: 8px 12px; border:1px solid var(--border); border-radius: 10px; background: var(--card); font-size: 13px; color: var(--muted) }
+  .grid {
+    display: grid; gap: 14px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    background: var(--card);
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .qhead { display:flex; gap:10px; align-items: flex-start; }
+  .qid {
+    width: 32px; height: 32px; border-radius: 9px;
+    display:grid; place-items:center; background: var(--chip); color: var(--muted);
+    border:1px solid var(--border); font-weight:700; font-size: 13px;
+    flex: 0 0 auto;
+  }
+  .qtext { font-size: 16px; line-height: 1.4; }
+  .opts { display:grid; gap: 8px; margin-top: 10px; }
+  .opt {
+    border:1px solid var(--border); background: #0f1620; padding: 10px 12px; border-radius: 10px;
+    cursor:pointer; transition: transform .05s ease-in-out, border-color .2s;
+  }
+  .opt:hover { border-color: var(--accent) }
+  .opt.correct { background: var(--right); border-color: #2aa62a; color: var(--right-ink) }
+  .opt.wrong { background: var(--wrong); border-color: #c93b3b; color: var(--wrong-ink) }
+  .explain { margin-top: 8px; font-size: 13px; color: var(--muted); display:none; }
+  .explain.show { display:block; }
+  footer {
+    position: fixed; bottom: 0; left: 0; right: 0; background: linear-gradient(0deg, rgba(11,15,20,.95), rgba(11,15,20,.75));
+    border-top: 1px solid var(--border); padding: 10px 16px; display:flex; gap:12px; align-items:center; justify-content:center;
+    backdrop-filter: blur(8px);
+  }
+  .tag { padding: 6px 10px; background: var(--chip); border:1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 12px }
+  .srch { flex: 1; min-width: 240px; }
+  .srch input { width: 100%; padding: 10px 12px; border-radius: 10px; border:1px solid var(--border); background: var(--card); color: var(--text) }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Artificial Intelligence — Module 1 (Comprehensive MCQs)</h1>
+  <div class="sub">Click an option to get instant feedback. Correct turns <b style="color:#90ee90">green</b>, wrong turns <b style="color:#ff9999">red</b>. Options are randomized on every load.</div>
+  <div class="controls">
+    <button class="btn" id="shuffleBtn" title="Randomize question order">🔀 Shuffle Questions</button>
+    <button class="btn" id="resetBtn" title="Clear selections and reshuffle options">♻️ Reset Quiz</button>
+    <span class="stat" id="score">Score: 0 / 0</span>
+    <span class="stat" id="done">Answered: 0</span>
+    <span class="tag">CSE • AI • Intelligent Agents • PEAS • Environments • History • Turing Test • Chinese Room</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid" id="quiz"></div>
+</div>
+
+<footer>
+  <div class="srch">
+    <input id="searchBox" type="text" placeholder="Filter questions (e.g., 'PEAS', 'utility', 'Turing', 'environment')" />
+  </div>
+  <button class="btn" id="expandAll">Expand All Explanations</button>
+  <button class="btn" id="collapseAll">Collapse All</button>
+</footer>
+
+<script>
+// Utility
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Question bank (based on Module 1 topics)
+const QUESTIONS = [
+  // What is AI definitions
+  {q: "Which description best matches 'Systems that act rationally'?", topic:"What is AI", options:[
+    {t:"Agents that choose actions expected to maximize goal achievement.", c:true},
+    {t:"Systems that replicate human thought processes exactly.", c:false},
+    {t:"Programs that only mimic natural language conversation.", c:false},
+    {t:"Machines that always explain their reasoning to humans.", c:false},
+  ], e:"Acting rationally is about maximizing expected performance given available information."},
+
+  {q: "The Turing Test primarily evaluates whether a machine can:", topic:"Turing Test", options:[
+    {t:"Behave intelligently in a conversation indistinguishably from a human.", c:true},
+    {t:"Prove new mathematical theorems.", c:false},
+    {t:"Understand semantics rather than syntax.", c:false},
+    {t:"Recognize images better than humans.", c:false},
+  ], e:"Turing framed 'Can machines think?' as 'Can machines behave intelligently?' via the Imitation Game."},
+
+  {q: "A limitation of the Turing Test noted in AI literature is that it is:", topic:"Turing Test", options:[
+    {t:"Not reproducible, constructive, or amenable to mathematical analysis.", c:true},
+    {t:"Too focused on robotics and sensors.", c:false},
+    {t:"Restricted to visual perception only.", c:false},
+    {t:"Primarily about planning algorithms.", c:false},
+  ], e:"It's difficult to formalize and analyze rigorously."},
+
+  {q: "According to Searle’s Chinese Room argument, computers operate:", topic:"Chinese Room", options:[
+    {t:"Syntactically rather than semantically.", c:true},
+    {t:"Semantically with true understanding.", c:false},
+    {t:"Only with perception and action.", c:false},
+    {t:"Purely using analog hardware.", c:false},
+  ], e:"The argument claims symbol manipulation (syntax) isn't understanding (semantics)."},
+
+  {q: "Which of the following is NOT required for the classic Turing Test?", topic:"Turing Test", options:[
+    {t:"Vision and robotics.", c:true},
+    {t:"Natural language processing.", c:false},
+    {t:"Knowledge representation and reasoning.", c:false},
+    {t:"Learning ability.", c:false},
+  ], e:"The full test might include perception/robotics, but the classic conversational test does not require them."},
+
+  // Acting rationally & agents
+  {q: "Rational behavior in AI is defined as:", topic:"Rationality", options:[
+    {t:"Doing the right thing to maximize expected goal achievement.", c:true},
+    {t:"Always acting like a human would act.", c:false},
+    {t:"Following the longest possible plan.", c:false},
+    {t:"Ignoring uncertainty and acting greedily.", c:false},
+  ], e:"Rational action maximizes expected performance given available information."},
+
+  {q: "An agent is best described as:", topic:"Agents", options:[
+    {t:"An entity that perceives its environment and acts upon it.", c:true},
+    {t:"Any algorithm that runs without input.", c:false},
+    {t:"A passive data structure.", c:false},
+    {t:"A device that only senses but never acts.", c:false},
+  ], e:"Agents perceive through sensors and act via actuators."},
+
+  {q: "The agent function maps:", topic:"Agents", options:[
+    {t:"Percept histories to actions.", c:true},
+    {t:"Actions to future rewards only.", c:false},
+    {t:"States to sensors.", c:false},
+    {t:"Environments to architectures.", c:false},
+  ], e:"f : P* → A maps sequences of percepts to actions."},
+
+  // PEAS
+  {q: "In the PEAS framework, 'A' stands for:", topic:"PEAS", options:[
+    {t:"Actuators", c:true},
+    {t:"Agents", c:false},
+    {t:"Analytics", c:false},
+    {t:"Adaptors", c:false},
+  ], e:"PEAS: Performance, Environment, Actuators, Sensors."},
+
+  {q: "For a taxi driver agent, which is part of the Performance measure?", topic:"PEAS", options:[
+    {t:"Safety, speed, comfort, and profit.", c:true},
+    {t:"Engine sensors.", c:false},
+    {t:"GPS and odometer.", c:false},
+    {t:"Steering and brakes.", c:false},
+  ], e:"Performance criteria assess how well the task is achieved."},
+
+  // Environment properties
+  {q: "Which pair correctly contrasts environment observability?", topic:"Environments", options:[
+    {t:"Fully observable vs. partially observable", c:true},
+    {t:"Reactive vs. proactive", c:false},
+    {t:"Goal-based vs. utility-based", c:false},
+    {t:"Autonomous vs. non-autonomous", c:false},
+  ], e:"Observability relates to whether the agent's sensors give complete state information."},
+
+  {q: "A stochastic environment is one where:", topic:"Environments", options:[
+    {t:"Outcomes involve randomness or uncertainty.", c:true},
+    {t:"The agent has perfect information.", c:false},
+    {t:"The environment never changes over time.", c:false},
+    {t:"Actions are continuous only.", c:false},
+  ], e:"Stochastic ≠ deterministic; outcomes are not fully predictable."},
+
+  {q: "Which environment is typically dynamic and partially observable?", topic:"Environments", options:[
+    {t:"Taxi driving", c:true},
+    {t:"Solving a static puzzle", c:false},
+    {t:"Turn-based board game with full information", c:false},
+    {t:"Image analysis with fixed inputs", c:false},
+  ], e:"Real-world driving changes while acting and sensing is limited."},
+
+  {q: "Which task environment is commonly treated as strategic rather than deterministic?", topic:"Environments", options:[
+    {t:"Chess", c:true},
+    {t:"Image thresholding", c:false},
+    {t:"Robot part picking with fixed setup", c:false},
+    {t:"Single-variable optimization with a convex objective", c:false},
+  ], e:"In adversarial settings (games), outcomes depend on other agents."},
+
+  {q: "Backgammon is often modeled as:", topic:"Environments", options:[
+    {t:"Fully observable and stochastic.", c:true},
+    {t:"Partially observable and deterministic.", c:false},
+    {t:"Dynamic and continuous.", c:false},
+    {t:"Episodic and single-agent.", c:false},
+  ], e:"Dice introduce stochasticity; the board is fully observable."},
+
+  {q: "Medical diagnosis is usually:", topic:"Environments", options:[
+    {t:"Partially observable and stochastic.", c:true},
+    {t:"Fully observable and deterministic.", c:false},
+    {t:"Dynamic and continuous multi-agent.", c:false},
+    {t:"Fully episodic with no sequential dependence.", c:false},
+  ], e:"Not all patient variables are known; outcomes are uncertain."},
+
+  // Agent types
+  {q: "A simple reflex agent selects actions based on:", topic:"Agent Types", options:[
+    {t:"Current percept only via condition–action rules.", c:true},
+    {t:"Long-term utility maximization.", c:false},
+    {t:"Explicit planning over a model.", c:false},
+    {t:"Learning from rewards.", c:false},
+  ], e:"Thermostats are a classic example: if temperature > threshold ⇒ cool."},
+
+  {q: "A limitation of a pure table-lookup agent is that:", topic:"Agent Types", options:[
+    {t:"The table is too large to generate and store for complex tasks.", c:true},
+    {t:"It perfectly generalizes to new states.", c:false},
+    {t:"It automatically learns from the environment.", c:false},
+    {t:"It inherently models hidden state.", c:false},
+  ], e:"State spaces like chess (~10^120) make lookup intractable."},
+
+  {q: "Model-based reflex agents differ by maintaining:", topic:"Agent Types", options:[
+    {t:"An internal state to capture partially observed aspects.", c:true},
+    {t:"Only a utility function.", c:false},
+    {t:"No memory of prior percepts.", c:false},
+    {t:"A full plan tree to the goal.", c:false},
+  ], e:"Internal state summarizes history to infer the current world state."},
+
+  {q: "Goal-based agents select actions to:", topic:"Agent Types", options:[
+    {t:"Achieve specified desirable states.", c:true},
+    {t:"Maximize immediate reward only.", c:false},
+    {t:"Avoid any planning.", c:false},
+    {t:"Eliminate uncertainty entirely.", c:false},
+  ], e:"They evaluate sequences of actions in terms of reaching goals."},
+
+  {q: "Utility-based agents are designed to:", topic:"Agent Types", options:[
+    {t:"Maximize expected utility over outcomes.", c:true},
+    {t:"Store condition–action tables only.", c:false},
+    {t:"Ignore trade-offs between goals.", c:false},
+    {t:"Operate without a performance measure.", c:false},
+  ], e:"Utility functions map states to real numbers representing preference."},
+
+  {q: "Which is NOT a component typically cited for a learning agent?", topic:"Learning Agents", options:[
+    {t:"A fixed rule-based critic with no feedback loop.", c:true},
+    {t:"Performance element", c:false},
+    {t:"Learning element", c:false},
+    {t:"Problem generator", c:false},
+  ], e:"Learning agents include performance element, learning element, critic, and problem generator."},
+
+  {q: "The critic in a learning agent primarily:", topic:"Learning Agents", options:[
+    {t:"Evaluates actions and provides feedback.", c:true},
+    {t:"Executes motor commands.", c:false},
+    {t:"Randomizes sensor readings.", c:false},
+    {t:"Sorts the knowledge base alphabetically.", c:false},
+  ], e:"Critic provides signals (e.g., rewards) to guide learning."},
+
+  // Vacuum world
+  {q: "In the vacuum world example, typical actions include:", topic:"Vacuum World", options:[
+    {t:"Left, Right, Suck, NoOp", c:true},
+    {t:"Jump, Throw, Write, Read", c:false},
+    {t:"Spin, Zoom, Lift, Drop", c:false},
+    {t:"Open, Close, Compile, Run", c:false},
+  ], e:"Classic two-square vacuum world uses simple movement and cleaning actions."},
+
+  {q: "A reflex vacuum agent will usually:", topic:"Vacuum World", options:[
+    {t:"Suck when status is Dirty; otherwise move appropriately.", c:true},
+    {t:"Compute an optimal plan before acting.", c:false},
+    {t:"Estimate future rewards via utility function.", c:false},
+    {t:"Consult a large lookup table of entire histories.", c:false},
+  ], e:"Condition–action rules trigger immediate responses."},
+
+  // History & state of the art (classic items)
+  {q: "Who authored 'Computing Machinery and Intelligence' (1950)?", topic:"History", options:[
+    {t:"Alan Turing", c:true},
+    {t:"John Searle", c:false},
+    {t:"Herbert Simon", c:false},
+    {t:"Marvin Minsky", c:false},
+  ], e:"Turing proposed the Imitation Game as an operational test."},
+
+  {q: "Which period is associated with the term 'AI Winter' due to reduced funding and interest?", topic:"History", options:[
+    {t:"Late 1980s to early 1990s", c:true},
+    {t:"1956–1960", c:false},
+    {t:"2003–2005", c:false},
+    {t:"2010s", c:false},
+  ], e:"Expert systems bust led to an AI Winter around 1988–1993."},
+
+  {q: "Which event is correctly matched with AI progress?", topic:"History", options:[
+    {t:"Deep Blue defeats Garry Kasparov in chess.", c:true},
+    {t:"Eliza lands the Mars rover.", c:false},
+    {t:"ALICE proves Fermat’s Last Theorem.", c:false},
+    {t:"PackBot is a vacuum cleaner for households.", c:false},
+  ], e:"Deep Blue beat Kasparov; iRobot Roomba is the household vacuum."},
+
+  {q: "The Dartmouth meeting (1956) is significant because:", topic:"History", options:[
+    {t:"It popularized the term 'Artificial Intelligence'.", c:true},
+    {t:"It introduced the World Wide Web.", c:false},
+    {t:"It launched the first smartphone.", c:false},
+    {t:"It coined 'machine code'.", c:false},
+  ], e:"The field adopted 'Artificial Intelligence' at Dartmouth."},
+
+  {q: "Which is a feature of the 1960s cognitive revolution?", topic:"Cognitive Science", options:[
+    {t:"Shift from behaviorism to information-processing psychology.", c:true},
+    {t:"Abandonment of studying internal mental processes.", c:false},
+    {t:"Exclusive focus on reflex actions only.", c:false},
+    {t:"Denial of computational models.", c:false},
+  ], e:"It emphasized internal information processing and mental representations."},
+
+  // Risks & benefits
+  {q: "A cited risk of AI deployment is:", topic:"Risks", options:[
+    {t:"Biased decision making", c:true},
+    {t:"Guaranteed employment growth in all sectors", c:false},
+    {t:"Elimination of cybersecurity threats", c:false},
+    {t:"Intrinsic semantic understanding in all models", c:false},
+  ], e:"Bias, safety, and misuse are major concerns."},
+
+  {q: "A commonly cited benefit of AI is:", topic:"Benefits", options:[
+    {t:"Decreasing repetitive work and accelerating research.", c:true},
+    {t:"Ensuring all agents are fully observable.", c:false},
+    {t:"Removing the need for sensors.", c:false},
+    {t:"Guaranteeing perfect rationality.", c:false},
+  ], e:"Productivity gains and research acceleration are key benefits."},
+
+  // Examples classification
+  {q: "Which scenario is most likely episodic rather than sequential?", topic:"Environments", options:[
+    {t:"Image classification of independent photos", c:true},
+    {t:"Chess match", c:false},
+    {t:"Taxi driving through traffic", c:false},
+    {t:"Medical diagnosis over patient history", c:false},
+  ], e:"Each photo can be treated independently without carry-over state."},
+
+  {q: "A static environment is one that:", topic:"Environments", options:[
+    {t:"Does not change while the agent is deliberating.", c:true},
+    {t:"Changes rapidly during sensing.", c:false},
+    {t:"Has multiple agents competing.", c:false},
+    {t:"Is continuous in action spaces.", c:false},
+  ], e:"Static vs. dynamic concerns whether the world changes during reasoning."},
+
+  {q: "Which pair correctly matches environment type to example?", topic:"Environments", options:[
+    {t:"Discrete – turn-based board game", c:true},
+    {t:"Continuous – file directory navigation", c:false},
+    {t:"Deterministic – poker", c:false},
+    {t:"Partially observable – image analysis with full pixel access", c:false},
+  ], e:"Turn-based board games typically have discrete states/actions."},
+
+  // Agent properties
+  {q: "Autonomy in agents refers to:", topic:"Agents", options:[
+    {t:"Behavior determined largely by the agent’s own experience and knowledge.", c:true},
+    {t:"Complete dependence on human instructions for each action.", c:false},
+    {t:"Ignoring all feedback from the environment.", c:false},
+    {t:"Operating only with handcrafted tables.", c:false},
+  ], e:"Agents should learn and adapt from experience to be autonomous."},
+
+  {q: "A performance measure is needed because:", topic:"Rationality", options:[
+    {t:"It evaluates how well a task has been achieved.", c:true},
+    {t:"It eliminates uncertainty.", c:false},
+    {t:"It removes the need for sensors.", c:false},
+    {t:"It guarantees optimality regardless of resources.", c:false},
+  ], e:"Rationality depends on maximizing expected performance under that measure."},
+
+  // Components of AI systems
+  {q: "In AI systems, sensors and actuators correspond to:", topic:"Agents", options:[
+    {t:"Perception and action interfaces.", c:true},
+    {t:"Knowledge bases only.", c:false},
+    {t:"Utility functions only.", c:false},
+    {t:"Planning modules exclusively.", c:false},
+  ], e:"Sensors perceive, actuators effect changes in the environment."},
+
+  // Chinese Room deeper
+  {q: "The Chinese Room thought experiment primarily challenges:", topic:"Chinese Room", options:[
+    {t:"Strong AI claims that running the right program constitutes understanding.", c:true},
+    {t:"Use of neural networks in robotics.", c:false},
+    {t:"The necessity of sensors in agents.", c:false},
+    {t:"The feasibility of reinforcement learning.", c:false},
+  ], e:"It argues that symbol manipulation alone isn't understanding."},
+
+  // State of the art & technologies
+  {q: "Which belongs to cutting-edge AI technologies mentioned in modern overviews?", topic:"State of the Art", options:[
+    {t:"Transformer models for language tasks", c:true},
+    {t:"Only rule-based expert systems", c:false},
+    {t:"Pure analog computers", c:false},
+    {t:"Manual feature engineering only", c:false},
+  ], e:"Transformers (e.g., GPT, BERT) dominate many NLP tasks."},
+
+  {q: "Multimodal AI refers to systems that:", topic:"State of the Art", options:[
+    {t:"Process and generate across text, image, audio, and video.", c:true},
+    {t:"Rely solely on tabular data.", c:false},
+    {t:"Operate only with speech signals.", c:false},
+    {t:"Require no training data.", c:false},
+  ], e:"Examples include models that handle multiple input/output modalities."},
+
+  {q: "Explainable AI (XAI) is mainly concerned with:", topic:"State of the Art", options:[
+    {t:"Transparency and interpretability of model decisions.", c:true},
+    {t:"Faster graphics rendering.", c:false},
+    {t:"Data compression only.", c:false},
+    {t:"Replacing sensors with rules.", c:false},
+  ], e:"XAI aims to make model behavior understandable to humans."},
+
+  // Laws of thought vs rational agents
+  {q: "A problem with 'Thinking rationally: Laws of Thought' approach is that:", topic:"Philosophy", options:[
+    {t:"Not all intelligent behavior is mediated by logical deliberation.", c:true},
+    {t:"It perfectly captures perception.", c:false},
+    {t:"It always ensures real-time action.", c:false},
+    {t:"It replaces utility with goals automatically.", c:false},
+  ], e:"Many intelligent actions are reactive or heuristic rather than purely logical."},
+
+  // Examples: Legal advice, translation, etc. (state-of-the-art question style)
+  {q: "Which task has historically been harder for AI compared to board games?", topic:"State of the Art", options:[
+    {t:"Unloading any dishwasher and putting everything away", c:true},
+    {t:"Playing a decent game of chess", c:false},
+    {t:"Playing a decent game of checkers", c:false},
+    {t:"Finding shortest paths on graphs", c:false},
+  ], e:"Embodied common-sense manipulation in homes is very challenging."},
+
+  // More PEAS
+  {q: "Which grouping correctly lists PEAS elements?", topic:"PEAS", options:[
+    {t:"Performance, Environment, Actuators, Sensors", c:true},
+    {t:"Planning, Execution, Actions, States", c:false},
+    {t:"Percepts, Events, Agents, Strategies", c:false},
+    {t:"Policies, Estimators, Actions, Signals", c:false},
+  ], e:"PEAS frames task environments for agent design."},
+
+  // Environment examples table
+  {q: "Chess without a clock is usually modeled as:", topic:"Environments", options:[
+    {t:"Fully observable, strategic, sequential, static, discrete, multi-agent.", c:true},
+    {t:"Partially observable, stochastic, episodic, dynamic, continuous, single-agent.", c:false},
+    {t:"Fully observable, deterministic, episodic, static, discrete, single-agent.", c:false},
+    {t:"Partially observable, deterministic, sequential, static, continuous, multi-agent.", c:false},
+  ], e:"Standard chess has full observability and is adversarial (strategic)."},
+
+  {q: "Poker is often categorized as:", topic:"Environments", options:[
+    {t:"Partially observable and strategic.", c:true},
+    {t:"Fully observable and deterministic.", c:false},
+    {t:"Single-agent and episodic.", c:false},
+    {t:"Static and continuous.", c:false},
+  ], e:"Hidden cards make it partially observable; opponents make it strategic."},
+
+  {q: "Image analysis (classification) is commonly considered:", topic:"Environments", options:[
+    {t:"Fully observable and deterministic (given fixed input).", c:true},
+    {t:"Partially observable and stochastic by default.", c:false},
+    {t:"Dynamic and multi-agent.", c:false},
+    {t:"Sequential and strategic.", c:false},
+  ], e:"With fixed images, processing is deterministic; no adversary."},
+
+  {q: "Robot part picking in a fixed cell is typically:", topic:"Environments", options:[
+    {t:"Fully observable and deterministic.", c:true},
+    {t:"Strategic and dynamic.", c:false},
+    {t:"Partially observable and continuous only.", c:false},
+    {t:"Episodic and multi-agent by default.", c:false},
+  ], e:"With controlled setups, states are known and repeatable."},
+
+  // Agent architecture
+  {q: "Which sequence best describes an agent architecture?", topic:"Agents", options:[
+    {t:"Sensors → Agent program/architecture → Actuators", c:true},
+    {t:"Actuators → Sensors → Environment → Utility", c:false},
+    {t:"Goals → Sensors → Environment → Actions", c:false},
+    {t:"Utility → States → Tables → Sensors", c:false},
+  ], e:"Perceive via sensors, compute action, actuate."},
+
+  // Utility
+  {q: "A utility function maps:", topic:"Utility", options:[
+    {t:"States (or outcomes) to real numbers measuring preference.", c:true},
+    {t:"Actions to sensors only.", c:false},
+    {t:"Agents to environments.", c:false},
+    {t:"Percepts to architectures.", c:false},
+  ], e:"Utilities allow comparing uncertain outcomes and trade-offs."},
+
+  // Sequential vs episodic
+  {q: "A sequential task environment requires the agent to:", topic:"Environments", options:[
+    {t:"Consider how current decisions affect future states.", c:true},
+    {t:"Treat each episode as independent.", c:false},
+    {t:"Ignore history entirely.", c:false},
+    {t:"Avoid planning.", c:false},
+  ], e:"In sequential environments, actions have long-term consequences."},
+
+  // Static vs dynamic
+  {q: "Dynamic environments can:", topic:"Environments", options:[
+    {t:"Change while the agent is deliberating.", c:true},
+    {t:"Be fully known and unchanging during reasoning.", c:false},
+    {t:"Eliminate the need for sensors.", c:false},
+    {t:"Guarantee determinism.", c:false},
+  ], e:"Real-time tasks (e.g., driving) are dynamic."},
+
+  // Discrete vs continuous
+  {q: "Continuous environments typically have:", topic:"Environments", options:[
+    {t:"Infinite possibilities for states or actions.", c:true},
+    {t:"A fixed finite set of states only.", c:false},
+    {t:"Only textual inputs.", c:false},
+    {t:"No need for control theory.", c:false},
+  ], e:"Robotics often operates in continuous spaces."},
+
+  // Intelligent agent properties
+  {q: "Which is NOT usually listed as an intelligent agent property?", topic:"Agents", options:[
+    {t:"Always follows a prewritten essay.", c:true},
+    {t:"Autonomous", c:false},
+    {t:"Reactive", c:false},
+    {t:"Proactive (goal-directed)", c:false},
+  ], e:"Agents interact with environments, not essays."},
+
+  // Learning agent components continued
+  {q: "The problem generator in a learning agent:", topic:"Learning Agents", options:[
+    {t:"Suggests exploratory actions to improve learning.", c:true},
+    {t:"Executes final actions in the environment.", c:false},
+    {t:"Measures utility directly.", c:false},
+    {t:"Removes uncertainty from sensors.", c:false},
+  ], e:"Exploration helps discover better strategies."},
+
+  // More state-of-the-art examples
+  {q: "Which is an example of a real-world AI application mentioned in surveys?", topic:"Applications", options:[
+    {t:"Spam filtering using machine learning", c:true},
+    {t:"Purely manual cataloging of emails", c:false},
+    {t:"Paper-based web browsing", c:false},
+    {t:"Non-automated vacuuming", c:false},
+  ], e:"Spam filters are a classic ML success story."},
+
+  {q: "Machine translation systems like those provided by large tech companies are examples of:", topic:"Applications", options:[
+    {t:"Automated speech/language systems", c:true},
+    {t:"Purely symbolic algebra systems", c:false},
+    {t:"Electromechanical calculators", c:false},
+    {t:"Quantum annealers", c:false},
+  ], e:"Modern MT uses statistical and neural approaches."},
+
+  // Goal-based vs utility-based subtlety
+  {q: "Compared to goal-based agents, utility-based agents:", topic:"Agent Types", options:[
+    {t:"Can handle trade-offs and uncertainty via graded preferences.", c:true},
+    {t:"Ignore performance measures.", c:false},
+    {t:"Avoid evaluating future states.", c:false},
+    {t:"Rely strictly on condition–action rules.", c:false},
+  ], e:"Utility quantifies desirability, enabling nuanced decisions."},
+
+  // Performance measure examples
+  {q: "Which is a valid performance measure component for a search-and-rescue robot?", topic:"PEAS", options:[
+    {t:"Number of survivors found and time to extraction.", c:true},
+    {t:"Names of team members.", c:false},
+    {t:"Brand of sensors used.", c:false},
+    {t:"Color of the chassis.", c:false},
+  ], e:"Performance measures quantify success relative to the task."},
+
+  // Percept sequence
+  {q: "An agent’s behavior is fully described by:", topic:"Agents", options:[
+    {t:"Its agent function mapping percept histories to actions.", c:true},
+    {t:"The color of its casing.", c:false},
+    {t:"The programming language used.", c:false},
+    {t:"The vendor’s marketing material.", c:false},
+  ], e:"The function abstracts away implementation details."},
+
+  // Strategic vs stochastic
+  {q: "A strategic environment differs from a stochastic one because outcomes:", topic:"Environments", options:[
+    {t:"Depend on other agents' actions, not just chance.", c:true},
+    {t:"Are purely random.", c:false},
+    {t:"Are fully controlled by physics only.", c:false},
+    {t:"Never involve uncertainty.", c:false},
+  ], e:"Games like chess are strategic (adversarial)."}
+];
+
+// Render
+const container = document.getElementById('quiz');
+let answered = 0;
+let correct = 0;
+
+function updateStats() {
+  document.getElementById('score').textContent = `Score: ${correct} / ${QUESTIONS.length}`;
+  document.getElementById('done').textContent = `Answered: ${answered}`;
+}
+
+function createOption(opt, groupName, onAnswered) {
+  const div = document.createElement('div');
+  div.className = 'opt';
+  div.textContent = opt.t;
+  div.addEventListener('click', () => {
+    if (div.parentElement.classList.contains('locked')) return;
+    div.parentElement.classList.add('locked');
+    const siblings = Array.from(div.parentElement.children);
+    const correctOpt = siblings.find(x => x.dataset.correct === 'true');
+    if (opt.c) {
+      div.classList.add('correct');
+      correct += 1;
+    } else {
+      div.classList.add('wrong');
+      if (correctOpt) correctOpt.classList.add('correct');
+    }
+    answered += 1;
+    onAnswered && onAnswered();
+    updateStats();
+  });
+  div.setAttribute('role','radio');
+  div.setAttribute('aria-checked','false');
+  div.dataset.correct = opt.c ? 'true' : 'false';
+  return div;
+}
+
+function render() {
+  container.innerHTML = '';
+  answered = 0; correct = 0;
+  updateStats();
+
+  // Randomize options per question
+  const toRender = QUESTIONS.map(q => ({
+    ...q,
+    options: shuffle(q.options.map(x => ({...x})))
+  }));
+
+  // Optionally shuffle question order if user clicks later
+  toRender.forEach((q, idx) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const head = document.createElement('div');
+    head.className = 'qhead';
+    const qid = document.createElement('div');
+    qid.className = 'qid';
+    qid.textContent = (idx+1).toString().padStart(2,'0');
+    const qtext = document.createElement('div');
+    qtext.className = 'qtext';
+    qtext.innerHTML = `<b>${q.topic}</b>: ${q.q}`;
+    head.appendChild(qid); head.appendChild(qtext);
+
+    const opts = document.createElement('div');
+    opts.className = 'opts';
+    q.options.forEach(opt => opts.appendChild(createOption(opt, 'g'+idx, () => {
+      // show explanation after answering
+      exp.classList.add('show');
+    })));
+
+    const exp = document.createElement('div');
+    exp.className = 'explain';
+    exp.textContent = 'Explanation: ' + (q.e || '—');
+
+    card.appendChild(head);
+    card.appendChild(opts);
+    card.appendChild(exp);
+    container.appendChild(card);
+  });
+}
+
+render();
+
+// Controls
+document.getElementById('resetBtn').addEventListener('click', render);
+
+document.getElementById('shuffleBtn').addEventListener('click', () => {
+  // Shuffle question order and re-render (options will also shuffle)
+  QUESTIONS.sort(() => Math.random() - 0.5);
+  render();
+});
+
+// Search filter
+const searchBox = document.getElementById('searchBox');
+searchBox.addEventListener('input', (e) => {
+  const term = e.target.value.trim().toLowerCase();
+  const cards = Array.from(document.querySelectorAll('.card'));
+  if (!term) { cards.forEach(c => c.classList.remove('hidden')); return; }
+  cards.forEach(c => {
+    const text = c.textContent.toLowerCase();
+    if (text.includes(term)) c.classList.remove('hidden');
+    else c.classList.add('hidden');
+  });
+});
+
+// Expand/collapse explanations
+document.getElementById('expandAll').addEventListener('click', () => {
+  document.querySelectorAll('.explain').forEach(e => e.classList.add('show'));
+});
+document.getElementById('collapseAll').addEventListener('click', () => {
+  document.querySelectorAll('.explain').forEach(e => e.classList.remove('show'));
+});
+</script>
+</body>
+</html>
